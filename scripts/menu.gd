@@ -12,6 +12,7 @@ var drift_words = ["pop", "jelly", "wiggle", "boing", "cookie", "zigzag", "spark
 @onready var fade = $Fade
 
 func _ready() -> void:
+	create_tween().tween_property(fade, "color:a", 0.0, 1.15)
 	words = {$PlayButton: "play", $QuitButton: "quit"}
 	$PlayButton.text = "play"
 	$QuitButton.text = "quit"

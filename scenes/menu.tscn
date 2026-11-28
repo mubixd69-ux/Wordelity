@@ -76,7 +76,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 0)
+color = Color(0.23137255, 0.12156863, 0.2901961, 1)
 
 [node name="PlayButton" type="Button" parent="." unique_id=1975684759]
 layout_mode = 0
