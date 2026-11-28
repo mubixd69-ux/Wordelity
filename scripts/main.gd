@@ -21,6 +21,11 @@ var full_heart = preload("res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pac
 var empty_heart = preload("res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Icons/Icons Outline/64px/IconsOutline38_64px.png")
 var heart_full = [true, true, true, true, true]
 var round_intro = false
+var dead = false
+var go_words = {}
+var go_locked = null
+var go_idle = 0.0
+var go_hint_shown = false
 
 @onready var score_label = $ScoreLabel
 @onready var combo_label = $ComboLabel
@@ -32,6 +37,15 @@ var round_intro = false
 @onready var round_label = $RoundOverlay/RoundLabel
 @onready var banned_row = $RoundOverlay/BannedRows
 @onready var hearts = $Hearts.get_children()
+@onready var go_layer = $GameOver
+@onready var go_dim = $GameOver/Dim
+@onready var go_panel = $GameOver/Panel
+@onready var go_title = $GameOver/Panel/Content/Title
+@onready var go_score = $GameOver/Panel/Content/ScoreLabel
+@onready var go_best = $GameOver/Panel/Content/BestLabel
+@onready var go_retry = $GameOver/Panel/Content/RetryButton
+@onready var go_menu = $GameOver/Panel/Content/MenuButton
+@onready var go_hint = $GameOver/Panel/Content/Hint
 
 # sounds
 var sound_letter = preload("res://assets/Audio/click_002.ogg")
@@ -83,6 +97,44 @@ func _on_timer_timeout():
 	
 	
 func _input(event: InputEvent) -> void:
+	if dead:
+		if event is InputEventKey and event.pressed and not event.is_echo():
+			if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+				get_tree().reload_current_scene()
+				return
+			if event.keycode == KEY_ESCAPE:
+				get_tree().change_scene_to_file("res://scenes/menu.tscn")
+				return
+			if event.unicode == 0:
+				return
+			var letter = char(event.unicode).to_lower()
+			go_idle = 0.0
+			if go_hint_shown:
+				go_hint_shown = false
+				create_tween().tween_property(go_hint, "modulate:a", 0.0, 0.2)
+			if go_locked == null:
+				for b in go_words:
+					if b.text.begins_with(letter):
+						go_locked = b
+			if go_locked == null:
+				return
+			if go_locked.text.begins_with(letter):
+				go_locked.text = go_locked.text.substr(1)
+				go_fly_letter(go_locked, letter)
+				go_locked.scale = Vector2(1.2, 1.2)
+				if go_locked.text == "":
+					var done = go_locked
+					go_locked = null
+					if done == go_menu:
+						get_tree().change_scene_to_file("res://scenes/menu.tscn")
+					else:
+						get_tree().reload_current_scene()
+			else:
+				go_wobble(go_locked)
+				go_locked.text = go_locked
+				go_locked = null
+		return
+			
 	if round_intro:
 		return
 	if event is InputEventKey and event.pressed and not event.is_echo():
@@ -225,6 +277,12 @@ func new_round():
 	forbidden_label.text = "\n".join(forbidden)
 
 func _process(delta: float) -> void:
+	if dead:
+		if not go_hint_shown:
+			go_idle += delta
+			if go_idle >= 3.0:
+				go_hint_shown = true
+				create_tween().tween_property(go_hint, "modulate:a", 1.0, 0.4)
 	if rush:
 		rush_meter -= (100 / 6.0) * delta
 		if rush_meter <= 0.0:
@@ -257,10 +315,19 @@ func load_high_score():
 		high_score = file.get_32()
 
 func game_over():
-	if score > high_score:
+	if dead:
+		return
+	dead = true
+	$Timer.stop()
+	$RoundTimer.stop()
+	for w in get_tree().get_nodes_in_group("words"):
+		w.set_process(false)
+	var new_best = score > high_score
+	if new_best:
 		high_score = score
 		save_high_score()
-	get_tree().reload_current_scene()
+	show_game_over(new_best)
+
 
 func update_hearts():
 	for i in range(hearts.size()):
@@ -595,3 +662,52 @@ func score_popup(amount, pos):
 	t.parallel().tween_property(l, "position:y", l.position.y - 70, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(l, "modulate:a", 0.0, 0.25)
 	t.tween_callback(l.queue_free)
+
+func show_game_over(new_best):
+	go_score.text = "Score: " + str(score)
+	if new_best:
+		go_best.text = "NEW BEST!"
+		go_best.add_theme_color_override("font_color", Color.GOLD)
+	else:
+		go_best.text = "Best: " + str(high_score)
+	go_layer.visible = true
+	go_words = {go_retry: "retry", go_menu: "menu"}
+	go_retry.text = "retry"
+	go_menu.text = "menu"
+	await get_tree().process_frame
+	go_dim.color.a = 0.0
+	go_panel.pivot_offset = go_panel.size / 2
+	go_panel.scale = Vector2(0.8, 0.8)
+	go_panel.modulate.a = 0.0
+	var items = [go_title, go_score, go_best, go_menu]
+	for l in items:
+		l.pivot_offset= l.size/2
+		l.modulate.a = 0.0
+		l.scale = Vector2(0.5, 0.5)
+	var t = create_tween()
+	t.tween_property(go_dim, "color:a", 0.75, 0.5)
+	t.tween_property(go_panel, "modulate:a", 1.0, 0.3)
+	t.parallel().tween_property(go_panel, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for l in items:
+		t.tween_property(l, "modulate:a", 1.0, 0.2)
+		t.parallel().tween_property(l, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func go_fly_letter(button, letter):
+	var l = Label.new()
+	l.text = letter
+	l.add_theme_font_size_override("font_size", button.get_theme_font_size("font_size"))
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color("3b1f4a"))
+	go_layer.add_child(l)
+	l.position = button.global_position + button.size / 2 - Vector2(10, 20)
+	var t = create_tween().set_parallel(true)
+	t.tween_property(l, "position", l.position + Vector2(randf_range(-60, 60), -100), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "rotation", randf_range(-1.2, 1.2), 0.5)
+	t.tween_property(l, "modulate:a", 0.0, 0.5)
+	t.chain().tween_callback(l.queue_free)
+
+func go_wobble(button):
+	var t = create_tween()
+	t.tween_property(button, "rotation", 0.1, 0.05)
+	t.tween_property(button, "rotation", -0.1, 0.1)
+	t.tween_property(button, "rotation", 0.0, 0.05)
