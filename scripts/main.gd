@@ -47,6 +47,7 @@ var go_leaving = false
 @onready var go_retry = $GameOver/Panel/RetryButton
 @onready var go_menu = $GameOver/Panel/MenuButton
 @onready var go_hint = $GameOver/Panel/Hint
+@onready var transition_fade = $Transition/Fade
 
 # sounds
 var sound_letter = preload("res://assets/Audio/click_002.ogg")
@@ -103,7 +104,7 @@ func _input(event: InputEvent) -> void:
 			return
 		if event is InputEventKey and event.pressed and not event.is_echo():
 			if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-				get_tree().reload_current_scene()
+				go_leave(false)
 				return
 			if event.keycode == KEY_ESCAPE:
 				if go_locked != null:
@@ -137,10 +138,7 @@ func _input(event: InputEvent) -> void:
 					go_locked = null
 					go_leaving = true
 					await go_squish(done)
-					if done == go_menu:
-						get_tree().change_scene_to_file("res://scenes/menu.tscn")
-					else:
-						get_tree().reload_current_scene()
+					go_leave(done == go_menu)
 			else:
 				go_wobble(go_locked)
 				go_locked.text = go_words[go_locked]
@@ -231,6 +229,8 @@ func word_missed(word):
 		game_over()
 
 func _ready() -> void:
+	transition_fade.color.a = 1.0
+	create_tween().tween_property(transition_fade, "color:a", 0.0, 0.35)
 	load_high_score()
 	update_labels()
 	new_round()
@@ -732,3 +732,13 @@ func go_squish(button):
 	t.tween_property(button, "scale", Vector2(0.9, 1.15), 0.1)
 	t.tween_property(button, "scale", Vector2.ONE, 0.1)
 	await t.finished
+
+func go_leave(to_menu):
+	go_leaving = true
+	var t = create_tween()
+	t.tween_property(transition_fade, "color:a", 1.0, 0.3)
+	await t.finished
+	if to_menu:
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	else:
+		get_tree().reload_current_scene()

@@ -388,5 +388,17 @@ theme_override_font_sizes/font_size = 68
 theme_override_styles/normal = SubResource("StyleBoxTexture_trceg")
 text = "retry"
 
+[node name="Transition" type="CanvasLayer" parent="." unique_id=2124919314]
+layer = 20
+
+[node name="Fade" type="ColorRect" parent="Transition" unique_id=1320205080]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.23137255, 0.12156863, 0.2901961, 0)
+
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="timeout" from="RoundTimer" to="." method="_on_round_timer_timeout"]
