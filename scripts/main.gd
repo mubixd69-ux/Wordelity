@@ -26,6 +26,7 @@ var go_words = {}
 var go_locked = null
 var go_idle = 0.0
 var go_hint_shown = false
+var go_leaving = false
 
 @onready var score_label = $ScoreLabel
 @onready var combo_label = $ComboLabel
@@ -98,6 +99,8 @@ func _on_timer_timeout():
 	
 func _input(event: InputEvent) -> void:
 	if dead:
+		if go_leaving:
+			return
 		if event is InputEventKey and event.pressed and not event.is_echo():
 			if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
 				get_tree().reload_current_scene()
@@ -132,6 +135,8 @@ func _input(event: InputEvent) -> void:
 				if go_locked.text == "":
 					var done = go_locked
 					go_locked = null
+					go_leaving = true
+					await go_squish(done)
 					if done == go_menu:
 						get_tree().change_scene_to_file("res://scenes/menu.tscn")
 					else:
@@ -718,3 +723,12 @@ func go_wobble(button):
 	t.tween_property(button, "rotation", 0.1, 0.05)
 	t.tween_property(button, "rotation", -0.1, 0.1)
 	t.tween_property(button, "rotation", 0.0, 0.05)
+
+func go_squish(button):
+	if button.has_meta("pop"):
+		button.get_meta("pop").kill()
+	var t = create_tween()
+	t.tween_property(button, "scale", Vector2(1.3, 0.7), 0.08)
+	t.tween_property(button, "scale", Vector2(0.9, 1.15), 0.1)
+	t.tween_property(button, "scale", Vector2.ONE, 0.1)
+	await t.finished
