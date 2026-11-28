@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://co6jc37jf5gsp" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Buttons/Square/SquareButton2_red.png" id="7_tipki"]
 [ext_resource type="Texture2D" uid="uid://doa7ds8auvf81" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Cards/CardRegular/CardRegular1_wood.png" id="9_85g3d"]
 [ext_resource type="Texture2D" uid="uid://dedp7gli2s16j" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Icons/Icons Outline/64px/IconsOutline37_64px.png" id="10_choun"]
+[ext_resource type="Texture2D" uid="uid://dwtqkr320wfra" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Inventory/ItemSlots/ItemSlotsDefault/ItemSlot1.png" id="11_ya4ey"]
+[ext_resource type="Texture2D" uid="uid://bhbm3t335gof7" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Containers/Containers/WoodenContainer1.png" id="12_eb6dy"]
 
 [node name="Main" type="Node2D" unique_id=1476315742]
 script = ExtResource("1_o5qli")
@@ -220,6 +222,157 @@ color = Color(1, 1, 1, 0)
 offset_right = 1152.0
 offset_bottom = 648.0
 color = Color(0.2901961, 0.6392157, 1, 0)
+
+[node name="GameOver" type="CanvasLayer" parent="." unique_id=1256105358]
+layer = 12
+
+[node name="Dim" type="ColorRect" parent="GameOver" unique_id=1156747903]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.23137255, 0.12156863, 0.2901961, 0)
+
+[node name="Panel" type="NinePatchRect" parent="GameOver" unique_id=700597415]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -279.0
+offset_right = 330.0
+offset_bottom = 279.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("11_ya4ey")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="BestLabel" type="Label" parent="GameOver/Panel" unique_id=345765129]
+z_index = 1
+layout_mode = 0
+offset_left = -6.0
+offset_top = 253.0
+offset_right = 654.0
+offset_bottom = 312.0
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+text = "Best: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NinePatchRect" type="NinePatchRect" parent="GameOver/Panel/BestLabel" unique_id=1306114898]
+z_as_relative = false
+layout_mode = 0
+offset_left = 137.0
+offset_top = -9.0
+offset_right = 532.0
+offset_bottom = 78.0
+texture = ExtResource("12_eb6dy")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="ScoreLabel" type="Label" parent="GameOver/Panel" unique_id=1519876612]
+z_index = 1
+layout_mode = 0
+offset_left = 149.0
+offset_top = 169.0
+offset_right = 505.0
+offset_bottom = 228.0
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+text = "Score: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NinePatchRect" type="NinePatchRect" parent="GameOver/Panel/ScoreLabel" unique_id=1192605483]
+z_as_relative = false
+layout_mode = 0
+offset_left = -19.0
+offset_top = -7.0
+offset_right = 376.0
+offset_bottom = 80.0
+texture = ExtResource("12_eb6dy")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="Content" type="VBoxContainer" parent="GameOver/Panel" unique_id=675418017]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -51.0
+offset_top = 302.0
+offset_right = -51.0
+offset_bottom = 302.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="RetryButton" type="Button" parent="GameOver/Panel/Content" unique_id=968254781]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 36
+text = "retry"
+flat = true
+
+[node name="MenuButton" type="Button" parent="GameOver/Panel/Content" unique_id=216792506]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 36
+text = "menu"
+flat = true
+
+[node name="Hint" type="Label" parent="GameOver/Panel/Content" unique_id=579275368]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "type it!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="GameOver/Panel" unique_id=1696471762]
+z_index = 1
+layout_mode = 0
+offset_top = 32.0
+offset_right = 660.0
+offset_bottom = 146.0
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("4_jyhfs")
+theme_override_font_sizes/font_size = 88
+text = "GAME OVER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NinePatchRect2" type="NinePatchRect" parent="GameOver/Panel/Title" unique_id=1152069608]
+z_as_relative = false
+layout_mode = 0
+offset_left = 19.0
+offset_top = -16.0
+offset_right = 642.0
+offset_bottom = 132.0
+texture = ExtResource("12_eb6dy")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="timeout" from="RoundTimer" to="." method="_on_round_timer_timeout"]
