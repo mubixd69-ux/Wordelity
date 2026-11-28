@@ -229,11 +229,14 @@ func word_missed(word):
 		game_over()
 
 func _ready() -> void:
-	transition_fade.color.a = 1.0
-	create_tween().tween_property(transition_fade, "color:a", 0.0, 0.35)
+	round_intro = true
 	load_high_score()
 	update_labels()
 	new_round()
+	transition_fade.color.a = 1.0
+	var t = create_tween()
+	t.tween_property(transition_fade, "color:a", 0.0, 1)
+	await t.finished
 	show_round_intro()
 
 func update_labels():
