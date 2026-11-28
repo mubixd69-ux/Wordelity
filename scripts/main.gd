@@ -40,12 +40,12 @@ var go_hint_shown = false
 @onready var go_layer = $GameOver
 @onready var go_dim = $GameOver/Dim
 @onready var go_panel = $GameOver/Panel
-@onready var go_title = $GameOver/Panel/Content/Title
-@onready var go_score = $GameOver/Panel/Content/ScoreLabel
-@onready var go_best = $GameOver/Panel/Content/BestLabel
-@onready var go_retry = $GameOver/Panel/Content/RetryButton
-@onready var go_menu = $GameOver/Panel/Content/MenuButton
-@onready var go_hint = $GameOver/Panel/Content/Hint
+@onready var go_title = $GameOver/Panel/Title
+@onready var go_score = $GameOver/Panel/ScoreLabel
+@onready var go_best = $GameOver/Panel/BestLabel
+@onready var go_retry = $GameOver/Panel/RetryButton
+@onready var go_menu = $GameOver/Panel/MenuButton
+@onready var go_hint = $GameOver/Panel/Hint
 
 # sounds
 var sound_letter = preload("res://assets/Audio/click_002.ogg")
@@ -103,7 +103,9 @@ func _input(event: InputEvent) -> void:
 				get_tree().reload_current_scene()
 				return
 			if event.keycode == KEY_ESCAPE:
-				get_tree().change_scene_to_file("res://scenes/menu.tscn")
+				if go_locked != null:
+					go_locked.text = go_words[go_locked]
+					go_locked = null
 				return
 			if event.unicode == 0:
 				return
@@ -121,7 +123,12 @@ func _input(event: InputEvent) -> void:
 			if go_locked.text.begins_with(letter):
 				go_locked.text = go_locked.text.substr(1)
 				go_fly_letter(go_locked, letter)
-				go_locked.scale = Vector2(1.2, 1.2)
+				if go_locked.has_meta("pop"):
+					go_locked.get_meta("pop").kill()
+				var pop = create_tween()
+				go_locked.set_meta("pop", pop)
+				pop.tween_property(go_locked, "scale", Vector2(1.22, 1.22), 0.07)
+				pop.tween_property(go_locked, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				if go_locked.text == "":
 					var done = go_locked
 					go_locked = null
@@ -131,7 +138,7 @@ func _input(event: InputEvent) -> void:
 						get_tree().reload_current_scene()
 			else:
 				go_wobble(go_locked)
-				go_locked.text = go_locked
+				go_locked.text = go_words[go_locked]
 				go_locked = null
 		return
 			
@@ -679,7 +686,7 @@ func show_game_over(new_best):
 	go_panel.pivot_offset = go_panel.size / 2
 	go_panel.scale = Vector2(0.8, 0.8)
 	go_panel.modulate.a = 0.0
-	var items = [go_title, go_score, go_best, go_menu]
+	var items = [go_title, go_score, go_best, go_retry, go_menu]
 	for l in items:
 		l.pivot_offset= l.size/2
 		l.modulate.a = 0.0

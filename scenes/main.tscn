@@ -13,6 +13,20 @@
 [ext_resource type="Texture2D" uid="uid://dwtqkr320wfra" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Inventory/ItemSlots/ItemSlotsDefault/ItemSlot1.png" id="11_ya4ey"]
 [ext_resource type="Texture2D" uid="uid://bhbm3t335gof7" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Containers/Containers/WoodenContainer1.png" id="12_eb6dy"]
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a8y0u"]
+texture = ExtResource("7_choun")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_trceg"]
+texture = ExtResource("7_choun")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
 [node name="Main" type="Node2D" unique_id=1476315742]
 script = ExtResource("1_o5qli")
 
@@ -225,6 +239,7 @@ color = Color(0.2901961, 0.6392157, 1, 0)
 
 [node name="GameOver" type="CanvasLayer" parent="." unique_id=1256105358]
 layer = 12
+visible = false
 
 [node name="Dim" type="ColorRect" parent="GameOver" unique_id=1156747903]
 anchors_preset = 15
@@ -253,13 +268,40 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
+[node name="Hint" type="Label" parent="GameOver/Panel" unique_id=579275368]
+modulate = Color(1, 1, 1, 0)
+z_index = 2
+layout_mode = 0
+offset_left = -10.0
+offset_top = 511.0
+offset_right = 650.0
+offset_bottom = 536.0
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "type it!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="GameOver/Panel" unique_id=216792506]
+layout_mode = 0
+offset_left = 111.0
+offset_top = 424.0
+offset_right = 545.0
+offset_bottom = 532.0
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 68
+theme_override_styles/normal = SubResource("StyleBoxTexture_a8y0u")
+text = "menu"
+
 [node name="BestLabel" type="Label" parent="GameOver/Panel" unique_id=345765129]
 z_index = 1
 layout_mode = 0
 offset_left = -6.0
-offset_top = 253.0
+offset_top = 241.0
 offset_right = 654.0
-offset_bottom = 312.0
+offset_bottom = 300.0
 theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 48
@@ -284,9 +326,9 @@ patch_margin_bottom = 32
 z_index = 1
 layout_mode = 0
 offset_left = 149.0
-offset_top = 169.0
+offset_top = 157.0
 offset_right = 505.0
-offset_bottom = 228.0
+offset_bottom = 216.0
 theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 48
@@ -307,52 +349,12 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
-[node name="Content" type="VBoxContainer" parent="GameOver/Panel" unique_id=675418017]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -51.0
-offset_top = 302.0
-offset_right = -51.0
-offset_bottom = 302.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 20
-alignment = 1
-
-[node name="RetryButton" type="Button" parent="GameOver/Panel/Content" unique_id=968254781]
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 36
-text = "retry"
-flat = true
-
-[node name="MenuButton" type="Button" parent="GameOver/Panel/Content" unique_id=216792506]
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 36
-text = "menu"
-flat = true
-
-[node name="Hint" type="Label" parent="GameOver/Panel/Content" unique_id=579275368]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
-text = "type it!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Title" type="Label" parent="GameOver/Panel" unique_id=1696471762]
 z_index = 1
 layout_mode = 0
-offset_top = 32.0
+offset_top = 23.0
 offset_right = 660.0
-offset_bottom = 146.0
+offset_bottom = 137.0
 theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
 theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("4_jyhfs")
@@ -373,6 +375,18 @@ patch_margin_left = 32
 patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
+
+[node name="RetryButton" type="Button" parent="GameOver/Panel" unique_id=968254781]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 319.0
+offset_right = 543.0
+offset_bottom = 427.0
+theme_override_colors/font_outline_color = Color(0.23137255, 0.12156863, 0.2901961, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 68
+theme_override_styles/normal = SubResource("StyleBoxTexture_trceg")
+text = "retry"
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="timeout" from="RoundTimer" to="." method="_on_round_timer_timeout"]
