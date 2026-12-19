@@ -27,6 +27,10 @@ var go_locked = null
 var go_idle = 0.0
 var go_hint_shown = false
 var go_leaving = false
+var rush_fill = null
+var field = null
+var fielt_tint = Color.WHITE
+var rush_visual = 0.0
 
 @onready var score_label = $ScoreLabel
 @onready var combo_label = $ComboLabel
@@ -48,6 +52,8 @@ var go_leaving = false
 @onready var go_menu = $GameOver/Panel/MenuButton
 @onready var go_hint = $GameOver/Panel/Hint
 @onready var transition_fade = $Transition/Fade
+@onready var rush_stripes = $RushBar/Stripes
+@onready var speed_lines = $FlashOverlay/SpeedLines
 
 # sounds
 var sound_letter = preload("res://assets/Audio/click_002.ogg")
@@ -185,6 +191,7 @@ func _input(event: InputEvent) -> void:
 					rush_meter = minf(rush_meter + 6.0, 100.0)
 					if rush_meter >= 100:
 						rush = true
+						rush_start()
 				
 				if not forbidden.has(locked_word.original):
 					score += 10 * (1 + int(combo / 5.0)) * (2 if double_score else 1) * (2 if rush else 1)
@@ -231,8 +238,14 @@ func word_missed(word):
 func _ready() -> void:
 	round_intro = true
 	load_high_score()
+	rush_fill = rush_bar.get_theme_stylebox("fill").duplicate()
+	rush_bar.add_theme_stylebox_override("fill", rush_fill)
 	update_labels()
 	new_round()
+	field = $NinePatchRect2
+	if field:
+		fielt_tint = field.self_modulate
+		field.pivot_offset = field.size / 2
 	transition_fade.color.a = 1.0
 	var t = create_tween()
 	t.tween_property(transition_fade, "color:a", 0.0, 1)
@@ -303,10 +316,14 @@ func _process(delta: float) -> void:
 		if rush_meter <= 0.0:
 			rush_meter = 0.0
 			rush = false
+			rush_end()
 	else:
 		rush_meter = maxf(rush_meter - 6.0 * delta, 0.0)
 	rush_bar.value = rush_meter
-	rush_bar.modulate = Color.GOLD if rush else Color.WHITE
+	rush_fill.bg_color = rush_tint(rush_meter / 100.0)
+	rush_visual = lerpf(rush_visual, 1.0 if rush else 0.0, 1.0 - exp(-6.0 * delta))
+	if field:
+		field.self_modulate = fielt_tint.lerp(Color(1.0, 0.78, 0.88), rush_visual)
 	
 	if start_time == 0:
 		return
@@ -473,7 +490,7 @@ func confetti(pos):
 
 func flash():
 	var f = $FlashOverlay/Flash
-	f.color.a - 0.85
+	f.color.a = 0.85
 	create_tween().tween_property(f, "color:a", 0.0, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	
 func shake(strength, duration):
@@ -745,3 +762,32 @@ func go_leave(to_menu):
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
 	else:
 		get_tree().reload_current_scene()
+
+func rush_tint(t):
+	if t < 0.5:
+		return Color("#fff3d6").lerp(Color("ff7b54"), t * 2.0)
+	return Color("#ff7b54").lerp(Color("#ff2d95"), (t - 0.5) * 2.0)
+
+func rush_start():
+	rush_stripes.set_burning(true)
+	speed_lines.set_on(true)
+	flash()
+	shake(10.0, 0.25)
+	zoom_punch()
+	var ring = Node2D.new()
+	ring.set_script(preload("res://scripts/shockwave.gd"))
+	ring.ring_color = Color("#ff2d95")
+	ring.position = Vector2(576, 324)
+	add_child(ring)
+	ring.start()
+
+func rush_end():
+	rush_stripes.set_burning(false)
+	speed_lines.set_on(false)
+
+func zoom_punch():
+	if field == null:
+		return
+	field.scale = Vector2(1.03, 1.03)
+	var t = create_tween()
+	t.tween_property(field, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

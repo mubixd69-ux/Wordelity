@@ -9,9 +9,11 @@
 [ext_resource type="Texture2D" uid="uid://b2ffkxb54xxxn" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Buttons/Square/SquareButton2_wood.png" id="7_choun"]
 [ext_resource type="Texture2D" uid="uid://co6jc37jf5gsp" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Buttons/Square/SquareButton2_red.png" id="7_tipki"]
 [ext_resource type="Texture2D" uid="uid://doa7ds8auvf81" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Cards/CardRegular/CardRegular1_wood.png" id="9_85g3d"]
+[ext_resource type="Script" uid="uid://ckfqw5repfc8c" path="res://rush_stripes.gd" id="10_a8y0u"]
 [ext_resource type="Texture2D" uid="uid://dedp7gli2s16j" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Icons/Icons Outline/64px/IconsOutline37_64px.png" id="10_choun"]
 [ext_resource type="Texture2D" uid="uid://dwtqkr320wfra" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Inventory/ItemSlots/ItemSlotsDefault/ItemSlot1.png" id="11_ya4ey"]
 [ext_resource type="Texture2D" uid="uid://bhbm3t335gof7" path="res://assets/DEMO_Cozy_UI_Pack_doboui/DEMO_Cozy_UI_Pack_doboui/Containers/Containers/WoodenContainer1.png" id="12_eb6dy"]
+[ext_resource type="Script" uid="uid://jmh4x3hyjvsa" path="res://scripts/speed_lines.gd" id="12_jkv2x"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a8y0u"]
 texture = ExtResource("7_choun")
@@ -149,6 +151,20 @@ stretch_margin_bottom = 32
 texture_under = ExtResource("7_choun")
 texture_progress = ExtResource("7_tipki")
 
+[node name="Stripes" type="Control" parent="RushBar" unique_id=1317777537]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.264648
+offset_top = 8.0
+offset_right = -9.264648
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_a8y0u")
+
 [node name="SquareButton2White" type="Sprite2D" parent="." unique_id=1893137852]
 position = Vector2(396, 751)
 
@@ -226,6 +242,16 @@ alignment = 1
 
 [node name="FlashOverlay" type="CanvasLayer" parent="." unique_id=88849114]
 layer = 11
+
+[node name="SpeedLines" type="Control" parent="FlashOverlay" unique_id=1940432625]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_jkv2x")
 
 [node name="Flash" type="ColorRect" parent="FlashOverlay" unique_id=913771004]
 offset_right = 1152.0
