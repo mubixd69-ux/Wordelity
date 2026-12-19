@@ -54,6 +54,7 @@ var rush_visual = 0.0
 @onready var transition_fade = $Transition/Fade
 @onready var rush_stripes = $RushBar/Stripes
 @onready var speed_lines = $FlashOverlay/SpeedLines
+@onready var cam = $Camera2D
 
 # sounds
 var sound_letter = preload("res://assets/Audio/click_002.ogg")
@@ -238,6 +239,8 @@ func word_missed(word):
 func _ready() -> void:
 	round_intro = true
 	load_high_score()
+	cam.make_current()
+	cam.zoom = Vector2.ONE
 	rush_fill = rush_bar.get_theme_stylebox("fill").duplicate()
 	rush_bar.add_theme_stylebox_override("fill", rush_fill)
 	update_labels()
@@ -245,7 +248,6 @@ func _ready() -> void:
 	field = $NinePatchRect2
 	if field:
 		fielt_tint = field.self_modulate
-		field.pivot_offset = field.size / 2
 	transition_fade.color.a = 1.0
 	var t = create_tween()
 	t.tween_property(transition_fade, "color:a", 0.0, 1)
@@ -786,8 +788,13 @@ func rush_end():
 	speed_lines.set_on(false)
 
 func zoom_punch():
-	if field == null:
+	if cam == null:
 		return
-	field.scale = Vector2(1.03, 1.03)
+	if cam.has_meta("punch"):
+		cam.get_meta("punch").kill()
+	cam.zoom = Vector2(1.05, 1.05)
 	var t = create_tween()
-	t.tween_property(field, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	cam.set_meta("punch", t)
+	t.tween_property(cam, "zoom", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	
+	
